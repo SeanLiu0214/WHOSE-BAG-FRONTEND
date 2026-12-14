@@ -1,0 +1,92 @@
+.member-register-page{padding-bottom:72px}
+.register-heading{margin:30px 0 28px;text-align:center}
+.register-heading h1{margin:8px 0 5px;font-size:clamp(1.8rem,3vw,2.45rem);font-weight:450;letter-spacing:.03em}
+.register-heading>p:last-child{color:#70716b;font-size:.9375rem}
+.register-steps{width:min(780px,100%);margin:0 auto 34px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none}
+.register-steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;color:#92938d;text-align:center;font-size:.8125rem}
+.register-steps li::before{content:'';position:absolute;z-index:0;top:17px;left:-50%;width:100%;height:1px;background:#deded8}
+.register-steps li:first-child::before{display:none}
+.register-step-number{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;border:1px solid #d5d6cf;border-radius:50%;background:#fff;color:#777;font-size:.8125rem}
+.register-steps li.is-current{color:#24251f;font-weight:600}
+.register-steps li.is-current .register-step-number,.register-steps li.is-done .register-step-number{border-color:#41483e;background:#41483e;color:#fff}
+.register-steps li.is-done::before,.register-steps li.is-current::before{background:#41483e}
+.register-mobile-progress{display:none}
+.register-content{width:min(720px,100%);margin-inline:auto}
+.register-card{border:1px solid #e7e6e1;background:#fff;padding:36px 40px;box-shadow:0 5px 28px #22222208}
+.register-card-heading{padding-bottom:22px;border-bottom:1px solid #eeede9;margin-bottom:24px}
+.register-card-heading h2{font-size:1.25rem;font-weight:500;letter-spacing:.02em}
+.register-card-heading p{margin-top:7px;color:#70716b;font-size:.875rem;line-height:1.8}
+.register-terms{height:360px;overflow:auto;border:1px solid #e4e3de;background:#fafaf8;padding:20px 22px;color:#53544e;font-size:.875rem;line-height:1.9;overscroll-behavior:contain}
+.register-terms p+p{margin-top:13px}
+.register-policy-links{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 18px}
+.register-policy-links a{display:inline-flex;align-items:center;gap:2px;color:#41483e;font-size:.8125rem;text-decoration:underline;text-underline-offset:3px}
+.register-policy-notice{margin:-8px 0 16px;color:#777870;font-size:.75rem;line-height:1.65}
+.register-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;color:#33342e;font-size:.875rem;cursor:pointer}
+.register-check input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#41483e}
+.register-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:24px}
+.register-primary,.register-primary-link{min-height:50px;min-width:210px;margin:0;justify-content:center;gap:12px;letter-spacing:.04em}
+.register-primary:disabled{opacity:.58;cursor:wait}
+.register-primary-link{display:inline-flex;align-items:center;background:#262723;color:#fff;border:1px solid #262723;padding:12px 20px;font-size:.875rem}
+.register-primary-link:hover{background:#44463f}
+.register-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 3px;border:0;background:transparent;color:#56574f;font-size:.875rem;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.register-form{display:grid;gap:18px}
+.register-field{display:grid;gap:7px;min-width:0}
+.register-field>label{display:flex;align-items:center;gap:8px;color:#32332d;font-size:.875rem;font-weight:500}
+.register-field input{width:100%;height:49px;border:1px solid #d9d8d2;border-radius:0;background:#fff;padding:0 13px;color:#222;font:inherit;font-size:.9rem}
+.register-field input::placeholder{color:#aaa9a2}
+.register-field input[aria-invalid="true"]{border-color:#a33632}
+.register-required{color:#85867e;font-size:.6875rem;font-weight:400}
+.register-field small{color:#777870;font-size:.75rem;line-height:1.6}
+.register-password-input{position:relative}
+.register-password-input input{padding-right:52px}
+.register-password-input button{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:45px;height:45px;border:0;background:#fff;color:#575850}
+.register-error{color:#a33632;font-size:.8125rem;line-height:1.55}
+.register-form-alert{border-left:3px solid #a33632;background:#fbf3f2;padding:11px 13px;color:#87312d;font-size:.8125rem;line-height:1.65}
+.register-form-success{border-left:3px solid #68745e;background:#f3f6f1;padding:11px 13px;color:#41483e;font-size:.8125rem;line-height:1.65}
+.register-privacy-note{display:flex;align-items:center;gap:7px;color:#777870;font-size:.75rem}
+.register-login-link{margin:23px 0 0;text-align:center;color:#73746d;font-size:.8125rem}
+.register-login-link a{color:#34352e;text-decoration:underline;text-underline-offset:3px}
+.register-email-note{display:flex;align-items:center;gap:13px;margin-bottom:24px;padding:16px;border:1px solid #e8e7e2;background:#fafaf8}
+.register-icon-box{width:40px;height:40px;display:grid;place-items:center;background:#efefeb;color:#41483e}
+.register-email-note>div{display:grid;gap:2px;min-width:0;flex:1}
+.register-email-note small{color:#777870;font-size:.75rem}
+.register-email-note strong{font-size:.9rem;font-weight:500;overflow-wrap:anywhere}
+.register-email-note>button,.register-resend{border:0;background:transparent;color:#41483e;font-size:.8125rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.register-resend{justify-self:start;padding:4px 0}
+.register-resend:disabled{color:#999;cursor:wait}
+.register-service-unavailable{display:flex;align-items:flex-start;gap:13px;padding:18px;border:1px solid #e8e7e2;background:#f8f8f5;color:#41483e}
+.register-service-unavailable>svg{flex:none;margin-top:1px}
+.register-service-unavailable strong{font-size:.9375rem;font-weight:500}
+.register-service-unavailable p{margin-top:5px;color:#696a63;font-size:.8125rem;line-height:1.75}
+.register-complete{text-align:center;padding:12px 0 4px}
+.register-complete>span{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#f0f2ed;color:#41483e}
+.register-complete h3{margin:16px 0 7px;font-size:1.125rem;font-weight:500}
+.register-complete>p{color:#70716b;font-size:.875rem}
+.register-complete .register-actions{justify-content:center;flex-wrap:wrap}
+@media(max-width:767px){
+  .member-register-page{padding-bottom:48px}
+  .register-heading{margin:25px 0 22px}
+  .register-steps{margin-bottom:17px;gap:0}
+  .register-steps li{gap:6px;font-size:.6875rem}
+  .register-step-number{width:32px;height:32px}
+  .register-steps li::before{top:15px}
+  .register-mobile-progress{display:block;margin:0 0 20px;text-align:center;color:#73746d;font-size:.8125rem}
+  .register-card{padding:23px 20px}
+  .register-card-heading{padding-bottom:17px;margin-bottom:20px}
+  .register-card-heading h2{font-size:1.125rem}
+  .register-terms{height:min(46vh,390px);min-height:250px;padding:16px;font-size:.8125rem}
+  .register-actions{align-items:stretch;flex-direction:column-reverse;gap:8px}
+  .register-primary,.register-primary-link{width:100%;min-width:0}
+  .register-secondary{width:100%;min-height:42px}
+  .register-email-note{align-items:flex-start;flex-wrap:wrap}
+  .register-email-note>button{margin-left:52px}
+}
+@media(max-width:360px){.register-card{padding-inline:17px}.register-steps li{font-size:.625rem}.register-step-number{width:29px;height:29px}.register-steps li::before{top:14px}}
+
+.member-terms-copy h3{margin:1.25em 0 .35em;font-size:1em;font-weight:650}
+.member-terms-copy h3:first-child{margin-top:0}
+.member-terms-copy p+p{margin-top:.6em}
+.register-reading-hint{margin-bottom:8px;color:#56574f;font-size:.8125rem}
+.register-steps a{text-decoration:underline;text-underline-offset:3px}
+.register-primary:disabled{cursor:not-allowed}
+.member-register-page :focus-visible{outline:2px solid #41483e;outline-offset:3px}

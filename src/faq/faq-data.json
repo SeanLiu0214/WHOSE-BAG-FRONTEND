@@ -1,0 +1,20 @@
+{
+  "categories": [
+    {"id":"payment","label":"付款方式"},
+    {"id":"shipping","label":"運費與配送"},
+    {"id":"orders","label":"訂單相關"},
+    {"id":"dispatch","label":"出貨時間"},
+    {"id":"pickup","label":"取貨須知"},
+    {"id":"returns","label":"退換貨"}
+  ],
+  "items": [
+    {"id":"payment-methods","category":"payment","question":"目前提供哪些付款方式？","answer":[{"text":"官網目前為購物流程預覽，尚未開放付款。正式開放後，實際可使用的付款方式請依結帳頁面顯示為準。"}],"sortOrder":1,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"shipping-fees","category":"shipping","question":"運費如何計算？","answer":[{"text":"目前購物車設定為折扣後商品金額滿 {{freeShippingThreshold}} 免運；未達門檻時，運費於結帳時計算。"},{"text":"運費與免運優惠依網站當期設定為準。實際運費與免運條件，請以購物車及正式開放後的結帳頁面顯示金額為準。"}],"sortOrder":2,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"delivery-methods","category":"shipping","question":"配送方式有哪些？","answer":[{"text":"官網目前尚未開放物流選擇。正式提供的配送方式，請以結帳頁面顯示的選項為準。"},{"heading":"超商取貨提醒","text":"若訂單提供便利商店取貨，商品送達指定門市後，請依物流通知完成取件。便利商店取貨具有材積限制；若商品數量或體積超出限制，請聯絡客服確認宅配等其他可用方式。若訂單成立後才發現超過材積限制，WHOSE BAG 客服將主動聯絡協助處理。"}],"sortOrder":3,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"change-order","category":"orders","question":"如何修改訂購內容、地址或取消訂單？","answer":[{"text":"官網目前尚未開放線上下單與會員訂單管理。若有既有訂單需要協助，請透過「聯絡我們」頁面的客服資訊與 WHOSE BAG 聯絡。"},{"heading":"修改訂購內容","text":"請先聯絡客服確認訂單狀態。若無法直接修改商品內容，需確認原訂單取消後再重新下單；訂單已進入包裝或出貨程序時，可能無法再修改。"},{"heading":"修改配送資訊與取消訂單","text":"尚未進入包裝或出貨作業的訂單，可聯絡客服確認是否能修改配送資訊或取消。訂單取消完成後即無法復原；重新下單時，價格、活動與庫存皆以當下資訊為準。"}],"sortOrder":4,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"dispatch-time","category":"dispatch","question":"訂購後多久可以收到商品？","answer":[{"text":"一般現貨商品預計於訂單確認後 1～3 個工作天內安排出貨；此為安排出貨時間，實際送達時間依物流配送狀況而定。"},{"heading":"預購商品","text":"依各商品頁標示的預計出貨時間為準。"},{"text":"若遇缺貨、斷色、大型活動、連續假期、天災或物流配送量較大，出貨時間可能調整。如有特殊情況，WHOSE BAG 將依實際訂單狀況通知顧客。完成訂購後，請留意訂單狀態及配送通知。"}],"sortOrder":5,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"missed-pickup","category":"pickup","question":"超商取貨沒有在期限內領取怎麼辦？","answer":[{"text":"若您的訂單使用超商取貨，超過便利商店規定期限仍未取件，商品將由物流退回 WHOSE BAG。原訂單無法直接重新配送；若仍需要商品，請聯絡客服確認重新下單方式。"},{"heading":"重要提醒","text":"為避免影響其他消費者權益及物流資源，若多次發生超商逾期未領、貨到付款拒收或惡意棄單，WHOSE BAG 保留限制部分付款方式、配送方式或訂購權限的權利。"}],"sortOrder":6,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"atm-transfer","category":"payment","question":"如何使用 ATM 轉帳？","answer":[{"text":"官網目前尚未開放 ATM 轉帳，請勿依本頁資訊自行匯款。"},{"text":"未來若結帳頁面提供 ATM 轉帳，請依該筆訂單顯示的轉帳帳號、應付款金額與付款期限完成付款。款項確認後，才會進入後續訂單處理流程；實際步驟依結帳及付款服務頁面的說明為準。"}],"sortOrder":7,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"},
+    {"id":"return-policy","category":"returns","question":"如何辦理退換貨？","answer":[{"text":"如需申請退換貨，請先聯絡 WHOSE BAG 客服，提供訂單資訊並確認處理方式。退回商品請維持完整狀態，並確認以下項目：","list":["商品未經實際使用","商品吊牌完整","商品配件完整","商品原始包裝完整","贈品完整","防塵袋等隨附物品完整"]},{"text":"請避免直接摺疊、擠壓，或以可能造成商品損傷的方式寄回。若商品有使用痕跡、污損、人為損壞、配件缺失或其他影響完整性的情況，後續處理方式依 WHOSE BAG 退換貨規範及相關法令辦理。"},{"heading":"退貨前請再次確認","text":"若原訂單符合滿額贈品、買一送一或其他贈品活動，退貨後若訂單不再符合原活動條件，相關贈品亦須依活動規則一併退回。","tone":"notice"}],"sortOrder":8,"isActive":true,"createdAt":"2026-09-18","updatedAt":"2026-09-18"}
+  ]
+}
