@@ -58,7 +58,7 @@ try {
     const home = await visit('',/Everyday Bags/);
     assert.match(await home.text(),/\/assets\/index-[\w-]+\.js/);
     assert.doesNotMatch(await home.text(),/\/src\/main\.tsx/);
-    assert.equal(await page.locator('.logo img').evaluate(img=>img.naturalWidth>0),true);
+    await page.waitForFunction(()=>document.querySelector('.logo img')?.naturalWidth > 0);
     if (mobile) await page.getByRole('button',{name:'開啟選單'}).click();
     const nav = page.getByRole('navigation',{name:mobile?'手機導覽':'主要導覽'});
     await nav.getByRole('link',{name:'逛逛商品'}).click();
