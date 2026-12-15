@@ -8,9 +8,7 @@ import type {ProductDetail} from '../src/products/public-model.ts';
 const out = resolve('dist-pages');
 const entry = join(out, 'index.html');
 const siteUrl = 'https://seanliu0214.github.io/WHOSE-BAG-FRONTEND/';
-const measurementId = 'G-RVFEQP1LJJ';
 const containerId = 'GTM-WZTB4BZR';
-const gtmPreviewOnly = true;
 const canonicalRoutes = new Map(['', 'shop', 'faq', 'contact', 'terms', 'privacy'].map(path => [path, path]));
 const memberSections = [
   'orders', 'cart', 'purchases', 'membership', 'points', 'coupons', 'credits', 'favorites',
@@ -77,9 +75,7 @@ function tagManager(publishedUrl: string, canonicalUrl: string) {
 
       const canonicalUrl = ${JSON.stringify(canonicalUrl)};
       const query = new URLSearchParams(location.search);
-      const isPreview = query.has('gtm_debug');
-      if (canonicalUrl !== ${JSON.stringify(publishedUrl)} || (query.size > 0 && !isPreview)) return;
-      if (${gtmPreviewOnly} && !isPreview) return;
+      if (canonicalUrl !== ${JSON.stringify(publishedUrl)} || [...query.keys()].some(key => key !== 'gtm_debug')) return;
 
       window.dataLayer.push({
         event: 'wb_analytics_ready',
@@ -108,35 +104,11 @@ function tagManager(publishedUrl: string, canonicalUrl: string) {
 const tagManagerFallback = '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id='
   + containerId + '" title="Google Tag Manager" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>';
 
-function googleTag(publishedUrl: string, canonicalUrl: string) {
-  return `<script>
-    (() => {
-      if (location.origin + location.pathname !== ${JSON.stringify(publishedUrl)}) return;
-      if (new URLSearchParams(location.search).has('gtm_debug')) return;
-
-      const measurementId = ${JSON.stringify(measurementId)};
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      window.gtag('config', measurementId, {
-        page_location: ${JSON.stringify(canonicalUrl)},
-        page_referrer: document.referrer ? new URL(document.referrer).origin : ''
-      });
-
-      const loader = document.createElement('script');
-      loader.async = true;
-      loader.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
-      document.head.append(loader);
-    })();
-  </script>`;
-}
-
 for (const path of ['', ...routes]) {
   const canonical = canonicalRoutes.get(path);
   const metadata = canonical === undefined
     ? '<meta name="robots" content="noindex">'
-    : '<link rel="canonical" href="' + pageUrl(canonical) + '">'
-      + (gtmPreviewOnly ? googleTag(pageUrl(path), pageUrl(canonical)) : '');
+    : '<link rel="canonical" href="' + pageUrl(canonical) + '">';
   const file = join(out, path, 'index.html');
   await mkdir(dirname(file), {recursive:true});
   const html = template.replace('</head>', metadata + '</head>');
