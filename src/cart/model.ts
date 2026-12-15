@@ -3,7 +3,7 @@ import {commerceConfig,summarizeQuote,type QuoteLine,type QuotedLine} from '../p
 export type CartLine=QuoteLine;
 type CartReview = {stock?:true; promotion?:true};
 export type CartState = {items:CartLine[]; coupon:string; review?:CartReview};
-export const CART_KEY='whosebag.cart.v1';
+export const CART_KEY=import.meta.env?.MODE==='github-pages'?'whosebag.pages.cart.v1':'whosebag.cart.v1';
 export const cartConfig=commerceConfig;
 export const emptyCart=():CartState=>({items:[],coupon:''});
 export function parseCart(raw:string|null):CartState {

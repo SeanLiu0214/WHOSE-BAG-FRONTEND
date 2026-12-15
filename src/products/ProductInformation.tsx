@@ -1,10 +1,11 @@
+import {assetHref,pageHref} from '../deployment';
 import {useState,type ReactNode} from 'react';
 import {Check,ChevronDown} from 'lucide-react';
 import {faqItems,resolveFaqText} from '../faq/content';
 import {categories} from '../shop/catalog';
 import type {ProductDetail,PublicImage} from './public-model';
 
-const placeholder='/assets/product-placeholder.svg';
+const placeholder=assetHref('/assets/product-placeholder.svg');
 const missing='此資訊尚未提供';
 
 export function ProductPhoto({src,alt,loading}:{src?:string;alt:string;loading?:'lazy'}){
@@ -108,11 +109,11 @@ export function ProductInformation({product:p}:{product:DetailInfo}){
       <Disclosure title="付款方式"><GuideText id="payment-methods"/></Disclosure>
       <Disclosure title="配送方式"><GuideText id="delivery-methods"/></Disclosure>
       <Disclosure title="運費與出貨"><GuideText id="shipping-fees"/><GuideText id="dispatch-time"/></Disclosure>
-      <a className="text-link" href="/faq">查看購物須知</a>
+      <a className="text-link" href={pageHref("/faq")}>查看購物須知</a>
     </Disclosure>
     <Disclosure title="商品相關分類">
       {assigned.length?<ul className="product-category-links">{assigned.map(([id,name])=>
-        <li key={id}><a className="text-link" href={'/shop?category='+encodeURIComponent(id)}>{name}</a></li>)}</ul>:<p>{missing}</p>}
+        <li key={id}><a className="text-link" href={pageHref('/shop?category='+encodeURIComponent(id))}>{name}</a></li>)}</ul>:<p>{missing}</p>}
     </Disclosure>
   </div>;
 }

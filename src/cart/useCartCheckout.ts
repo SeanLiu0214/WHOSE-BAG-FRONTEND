@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {isPages,pageHref} from '../deployment';
 import {useCart} from './CartContext';
 import {useMember} from '../member/MemberAuth';
 import {checkoutAuthHref,checkoutPath,memberUnavailable,promotionMessage,quickCheckoutPath,stockMessage} from '../member/login-service';
@@ -17,6 +18,7 @@ export function useCartCheckout({reviewPrices=false}:{reviewPrices?:boolean}={})
 
   async function proceed(){
     if(checking||locked.current||cart.status!=='ready')return;
+    if(isPages){location.assign(pageHref('/checkout'));return;}
     setError('');
     if(auth?.sessionUnavailable){setError(memberUnavailable);return;}
     if(cart.state.review?.promotion||cart.summary.promotionConflict){setError(promotionMessage);return;}

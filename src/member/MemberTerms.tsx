@@ -1,4 +1,4 @@
-import termsText from '../../../會員條款.md?raw';
+import termsText from './MemberTerms.md?raw';
 
 const lines = termsText.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 export const termsAvailable = lines.length > 0;

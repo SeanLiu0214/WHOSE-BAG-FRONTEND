@@ -1,4 +1,5 @@
 import {ClerkProvider, useAuth, useClerk, useUser} from '@clerk/react';
+import {isPages} from '../deployment';
 import {useSignIn, useSignUp} from '@clerk/react/legacy';
 import {createContext, useCallback, useContext, useEffect, useState, type ReactNode} from 'react';
 import {checkoutAuthHref, clearMemberNext, saveMemberNext, takeMemberNext} from './login-service';
@@ -136,7 +137,7 @@ function MemberSession({children}:{children:ReactNode}) {
 }
 export function MemberProvider({children}:{children:ReactNode}) {
   const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-  if (!key) return children;
+  if (isPages || !key) return children;
   return <ClerkProvider publishableKey={key} signInUrl="/login" signUpUrl="/register/terms">
     <MemberSession>{children}</MemberSession>
   </ClerkProvider>;

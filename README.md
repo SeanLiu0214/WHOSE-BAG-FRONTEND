@@ -98,34 +98,24 @@ Copy-Item .env.example .env.local
 
 Clerk 需啟用電子郵件與 Google／LINE 提供者，並設定 /auth/callback、/auth/continue 等既有回呼。原有字型連線採 Google Fonts，無法連線時使用頁面 CSS 的備援字型。客服資訊與社群欄位沿用既有前台內容。
 
-## GitHub 上傳
+## GitHub Pages 展示站
 
-須取得上傳確認後才建立遠端或推送。新資料夾已建立本機 Git，初始分支為 main。請在新專案根目錄核對檔案與排除結果，然後才建立提交。
+[WHOSE-BAG-FRONTEND](https://github.com/SeanLiu0214/WHOSE-BAG-FRONTEND) 的 Pages 來源使用 GitHub Actions。 `main` 分支更新後，工作流程依 pnpm 鎖檔安裝套件並執行 `npm run build:pages`，只發布 `dist-pages/`。該建置使用 `/WHOSE-BAG-FRONTEND/`，為已知路由產生各自的入口 HTML，並提供自訂 404 頁面。
 
-~~~powershell
-git status --short --untracked-files=all
-git ls-files --others --exclude-standard
-git check-ignore .env.local node_modules dist docs/local
-git add .
-git diff --cached --stat
-git diff --cached --name-only
-git commit -m "Prepare standalone WHOSE BAG storefront"
-~~~
+展示版使用既有本機合成商品，支援搜尋、篩選、詳情、購物車與折扣試算。會員、收藏、正式訂單與付款頁面提供返回官網或展站的連結。聯絡表單只驗證格式。商品、庫存和金額均為示範。Pages 建置不讀取 .env 檔案，瀏覽器不呼叫 Clerk 或 Netlify Functions。
 
-在 GitHub 建立空的 WHOSE-BAG-FRONTEND repository。可先設為 Private，依品牌授權確認公開範圍。建立時跳過 GitHub 的 README、License、Gitignore 初始化。複製你的實際 repository URL，再以 Git Credential Manager、GitHub CLI 或 SSH 驗證。
+在專案根目錄執行下列指令即可驗證純靜態輸出。瀏覽器驗收預設使用 Microsoft Edge。
 
 ~~~powershell
-git remote add origin https://github.com/OWNER/WHOSE-BAG-FRONTEND.git
-git remote -v
-git push -u origin main
-git status -sb
+npm run build:pages
+node tests/pages-browser.mjs
+$env:PAGES_TEST_URL = 'https://seanliu0214.github.io/WHOSE-BAG-FRONTEND/'
+node tests/pages-browser.mjs
 ~~~
 
-在 GitHub 檢查 main 上的檔案、可見性與第一筆 commit。詳細流程見 [GitHub Docs](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)。
+## Netlify
 
-## 未來部署
-
-經確認後可連接新的獨立站台與 GitHub repository。建置執行 pnpm build，發布 dist，函式來源為 netlify/functions，深層路由由 netlify.toml 回到 SPA。依 packageManager 與鎖定依賴設定相符的 Node.js／pnpm。netlify.toml 保留原站 Node.js 22 目標，本次本機環境使用 Node.js 26。部署前需在目標環境確認建置與函式執行。在主機服務設定公開環境變數及伺服器執行期變數，Clerk 回呼與允許來源要包含獨立站台網址。可先連到測試資料庫與測試 Clerk 後再驗收。其他主機也可採相同 SPA 路由與同源函式契約。只有靜態託管的環境需要另行提供這兩個 API。參考 [Netlify Functions 文件](https://docs.netlify.com/build/functions/overview/)。
+一般建置使用 pnpm build 或 npm run build，發布 dist，函式來源為 netlify/functions，深層路由由 netlify.toml 回到 SPA。Netlify 保留原有環境變數、Clerk 回呼和同源函式設定。
 
 ## 既有缺口
 

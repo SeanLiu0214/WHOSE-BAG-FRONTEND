@@ -1,6 +1,8 @@
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import type {ShopProduct} from '../shop/catalog';
 import type {CartQuote,ProductDetail,QuoteLine} from './public-model';
+import {isPages} from '../deployment';
+import {loadPagesCatalog,quotePagesCart} from './pages-catalog';
 
 async function request<T>(action:string,params?:URLSearchParams,body?:object):Promise<T|null>{
   const response=await fetch('/.netlify/functions/products?action='+action+(params?'&'+params:''),{
@@ -10,7 +12,8 @@ async function request<T>(action:string,params?:URLSearchParams,body?:object):Pr
   if(!response.ok) throw new Error('catalog_unavailable');
   return await response.json() as T;
 }
-export const quoteCart=async(items:QuoteLine[],coupon:string)=>(await request<CartQuote>('quote',undefined,{items,coupon}))!;
+export const quoteCart=async(items:QuoteLine[],coupon:string)=>isPages
+  ? quotePagesCart(items,coupon) : (await request<CartQuote>('quote',undefined,{items,coupon}))!;
 type CatalogState={items:ShopProduct[];status:'loading'|'ready'|'error';revision:string};
 let snapshot:CatalogState={items:[],status:'loading',revision:''};
 let pending:Promise<void>|undefined;
@@ -20,6 +23,11 @@ export function refreshCatalog(){
   if(pending) return pending;
   pending=(async()=>{
     try{
+      if(isPages){
+        const {products}=await loadPagesCatalog();
+        update({items:products,status:'ready',revision:'pages'});
+        return;
+      }
       const {revision}=(await request<{revision:string}>('revision'))!;
       if(revision===snapshot.revision&&snapshot.status==='ready') return;
       const {products}=(await request<{products:ShopProduct[]}>('list'))!;
@@ -33,9 +41,13 @@ export function refreshCatalog(){
 let endWatch:()=>void;
 function subscribe(fn:()=>void) {
   subscribers.add(fn);
+  if(isPages){
+    if(snapshot.status!=='ready')void refreshCatalog();
+    return ()=>{subscribers.delete(fn);};
+  }
   if(subscribers.size===1){
-    const refresh=()=>{if(document.visibilityState==='visible')void refreshCatalog();};
     void refreshCatalog();
+    const refresh=()=>{if(document.visibilityState==='visible')void refreshCatalog();};
     const timer=window.setInterval(refresh,4000);
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('focus',refresh);
@@ -57,8 +69,13 @@ export function useProductDetail(slug:string){
   const [attempt,setAttempt]=useState(0);
   useEffect(()=>{
     let active=true;
-    if(status==='ready')void request<{product:ProductDetail}>('detail',new URLSearchParams({slug})).then(res=>{
-      if(active)setResult({slug,revision,product:res?.product??null});
+    const load=async()=>{
+      if(!isPages)return (await request<{product:ProductDetail}>('detail',new URLSearchParams({slug})))?.product??null;
+      const {products,aliases}=await loadPagesCatalog();
+      return products.find(product=>product.slug===aliases[slug.split('--')[0]])??null;
+    };
+    if(status==='ready')void load().then(product=>{
+      if(active)setResult({slug,revision,product});
     }).catch(()=>{if(active)setResult({slug,revision,product:null,failed:true});});
     return()=>{active=false;};
   },[slug,revision,status,attempt]);

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --configLoader runner",
     "build": "tsc --noEmit && vite build --configLoader runner",
+    "build:pages": "npm run build -- --mode github-pages && node scripts/build-pages.mts",
     "preview": "vite preview --host 127.0.0.1 --configLoader runner",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.mjs\"",

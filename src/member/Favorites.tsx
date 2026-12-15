@@ -1,6 +1,7 @@
 import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {useMember} from './MemberAuth';
 import {hasPreviewSession,readPreview,writePreview} from './preview';
+import {isPages,pageHref} from '../deployment';
 
 function useFavoriteStore(){
   const auth=useMember(), memberId=auth?.result?.member?.id;
@@ -30,6 +31,7 @@ function useFavoriteStore(){
   function reload(){void run();}
   const ids=state.owner===memberId?state.ids:[];
   function toggle(id:string){
+    if(isPages){location.assign(pageHref('/account'));return;}
     if(memberId){void run({id,saved:!ids.includes(id)});return;}
     if(!hasPreviewSession()){
       location.assign('/login?next='+encodeURIComponent(location.pathname+location.search));

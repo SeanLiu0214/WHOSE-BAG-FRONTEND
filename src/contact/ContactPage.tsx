@@ -2,6 +2,7 @@ import {useRef, useState, type FormEvent} from 'react';
 import {ArrowRight} from 'lucide-react';
 import {LINE_OFFICIAL_URL} from '../data';
 import {SocialLink} from '../components/Navigation';
+import {isPages} from '../deployment';
 import './contact.css';
 
 const fields = [
@@ -68,7 +69,9 @@ export function ContactPage(){
       </section>
       <section className="contact-form-section" aria-labelledby="contact-form-title">
         <h2 id="contact-form-title">留言給我們</h2><p className="contact-description">請填寫以下資料，我們收到訊息後將盡快與您聯絡。</p>
-        <p className="contact-preview-note" id="contact-preview-note">表單目前開放操作預覽，留言尚不會寄出。如需協助，請撥打客服電話，或在 LINE 搜尋 @whosebag。</p>
+        <p className="contact-preview-note" id="contact-preview-note">{isPages
+          ? '展示表單僅驗證格式。請使用測試用資料。如需協助，請撥打客服電話，或在 LINE 搜尋 @whosebag。'
+          : '表單目前開放操作預覽，留言尚不會寄出。如需協助，請撥打客服電話，或在 LINE 搜尋 @whosebag。'}</p>
         <form name="contact" noValidate onSubmit={handleSubmit} aria-describedby="contact-preview-note" aria-busy={status==='loading'}>
           <input type="hidden" name="form-name" value="contact"/>
           <div className="contact-fields">{fields.map(field=>{

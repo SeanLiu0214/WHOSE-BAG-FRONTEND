@@ -1,3 +1,4 @@
+import {isPages,pageHref} from '../deployment';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {ArrowLeft,ArrowRight,ShoppingBag,Minus,Plus,Check,Truck} from 'lucide-react';
 import {useCart} from '../cart/CartContext';
@@ -25,8 +26,8 @@ function QuantitySelector({item}:{item:Line}){
 }
 function CartItem({item,onRemove}:{item:Line;onRemove:(line:Line)=>void}){
   return <li className="cart-item">
-    <a className={`cart-image product-image ${item.color}`} href={item.slug?productHref(item):undefined}><img src={item.image} alt={`${item.name}（示意圖）`} width="140" height="140"/></a>
-    <div className="cart-item-info"><a className="cart-item-name" href={item.slug?productHref(item):undefined}>{item.name}</a><p>顏色：{item.colorName}{item.size&&` ／ 尺寸：${item.size}`}</p><div className="cart-unit-price">{money(item.price)}{item.originalPrice&&<del>{money(item.originalPrice)}</del>}</div>
+    <a className={`cart-image product-image ${item.color}`} href={item.slug?pageHref(productHref(item)):undefined}><img src={item.image} alt={`${item.name}（示意圖）`} width="140" height="140"/></a>
+    <div className="cart-item-info"><a className="cart-item-name" href={item.slug?pageHref(productHref(item)):undefined}>{item.name}</a><p>顏色：{item.colorName}{item.size&&` ／ 尺寸：${item.size}`}</p><div className="cart-unit-price">{money(item.price)}{item.originalPrice&&<del>{money(item.originalPrice)}</del>}</div>
       {item.priceChanged&&<p role="status">商品價格已更新</p>}{item.unavailable?<p className="cart-stock" role="alert">{item.unavailable==='product'?'此商品目前已下架':'此規格目前無法購買'}</p>:item.stock===0?<p className="cart-stock" role="alert">此規格目前已售完</p>:item.quantity>item.stock?<p className="cart-stock" role="alert">目前庫存不足，請調整購買數量。</p>:item.stock<=3&&<p className="cart-stock">僅剩 {item.stock} 件</p>}
       {!item.unavailable&&<QuantitySelector item={item}/>}
     </div>
@@ -56,7 +57,7 @@ function ProductRecommendations(){
   const {items}=useCatalog();
   return <section className="cart-recommendations"><div className="section-title"><h2>YOU MAY ALSO LIKE</h2><p>你可能也喜歡</p></div><div className="product-grid">{items.slice(0,4).map(p=>{const variant=p.colors.find(v=>v.stock>0),id=variant?cartIdFor(p,variant.id):'';const full=!variant||(summary.lines.find(i=>i.id===id)?.quantity||0)>=variant.stock;return <div key={p.id}><ProductCard product={p} formatPrice={money}/><button className="cart-add cart-outline" disabled={full||status!=='ready'} onClick={()=>{void add(id,1,variant?.price).then(success=>notify(success?`已加入「${p.name}」`:'目前無法加入，請再確認商品庫存。'));}}>{full?'已達可購買數量':<><Plus size={15}/>加入購物車</>}</button></div>;})}</div></section>;
 }
-function EmptyCartState(){return <section className="cart-empty"><ShoppingBag size={38} strokeWidth={1}/><p className="eyebrow">YOUR CART IS EMPTY</p><h2>購物車是空的</h2><p>{emptyCartMessage}</p><a href="/shop" className="button">開始逛逛<ArrowRight size={16}/></a></section>;}
+function EmptyCartState(){return <section className="cart-empty"><ShoppingBag size={38} strokeWidth={1}/><p className="eyebrow">YOUR CART IS EMPTY</p><h2>購物車是空的</h2><p>{emptyCartMessage}</p><a href={pageHref("/shop")} className="button">開始逛逛<ArrowRight size={16}/></a></section>;}
 function LoadingSkeleton(){return <div className="cart-loading" role="status" aria-label="購物車載入中"><div/><div/><span>正在載入購物車…</span></div>;}
 export function CartPage(){
   const cart=useCart();const {summary:s}=cart;const [removed,setRemoved]=useState<(CartLine&{name:string})|null>(null);
@@ -73,12 +74,12 @@ export function CartPage(){
 
   const checkout = <button className="button cart-checkout" type="button"
     disabled={checking || cart.status !== 'ready' || !s.canCheckout || Boolean(cart.state.review)} onClick={event=>{checkoutTrigger.current=event.currentTarget;void proceed();}}>
-    {sessionUnavailable ? '暫時無法確認會員狀態' : checking ? '確認會員狀態中…' : '前往結帳'}<ArrowRight size={17}/>
+    {isPages ? '預覽結帳' : sessionUnavailable ? '暫時無法確認會員狀態' : checking ? '確認會員狀態中…' : '前往結帳'}<ArrowRight size={17}/>
   </button>;
   useEffect(()=>{const title=document.title;document.title='購物車 | WHOSE BAG';const meta=document.createElement('meta');meta.name='robots';meta.content='noindex, nofollow';document.head.appendChild(meta);return()=>{document.title=title;meta.remove();};},[]);
   useEffect(()=>{document.body.classList.toggle('cart-has-items',s.count>0);return()=>document.body.classList.remove('cart-has-items');},[s.count]);
   useEffect(()=>{if(!removed)return;const timer=setTimeout(()=>setRemoved(null),8000);return()=>clearTimeout(timer);},[removed]);
-  return <div className="cart-page"><div className="cart-title"><p className="eyebrow">SHOPPING CART</p><h1>購物車</h1></div><div className="container cart-container"><nav className="cart-breadcrumb" aria-label="麵包屑"><a href="/">首頁</a><span aria-hidden="true">/</span><span aria-current="page">購物車</span></nav>
+  return <div className="cart-page"><div className="cart-title"><p className="eyebrow">SHOPPING CART</p><h1>購物車</h1></div><div className="container cart-container"><nav className="cart-breadcrumb" aria-label="麵包屑"><a href={pageHref("/")}>首頁</a><span aria-hidden="true">/</span><span aria-current="page">購物車</span></nav>
     <CheckoutSteps current={1}/>
     {(error || sessionUnavailable) && <p className="cart-error" role="alert">{error || memberUnavailable}</p>}
     {cart.state.review && <div className="cart-error">
@@ -90,7 +91,7 @@ export function CartPage(){
     {returnNotice === "stock" && s.canCheckout && <p className="cart-error" role="status">{stockMessage}</p>}
     {returnNotice === "empty" && s.count > 0 && <p className="cart-error" role="status">{emptyCartMessage}</p>}
     {cart.saveError&&<p className="cart-error" role="alert">瀏覽器無法儲存購物車；重新整理後可能不會保留本次變更。</p>}
-    {cart.status==='loading'?<LoadingSkeleton/>:cart.status==='error'?<section className="cart-empty" role="alert"><h2>目前無法載入購物車，請稍後再試。</h2><button className="cart-outline" onClick={cart.reload}>重新載入</button>{cart.storageStatus==='error'&&<button className="cart-text-button" onClick={cart.reset}>清除損壞資料並重新開始</button>}</section>:s.lines.length===0?<EmptyCartState/>:<div className="cart-layout"><div className="cart-items-panel"><div className="cart-list-heading"><h2>我的購物車 <span>（{s.count} 件）</span></h2><span>商品小計</span></div><ul className="cart-items">{s.lines.map(item=><CartItem key={`${item.id}-${item.variant}`} item={item} onRemove={line=>{cart.remove(line.id);setRemoved(line);}}/>)}</ul><CouponInput/><FreeShippingProgress/></div><OrderSummary checkout={checkout}/><a className="text-link cart-continue" href="/shop"><ArrowLeft size={16}/>繼續購物</a></div>}
+    {cart.status==='loading'?<LoadingSkeleton/>:cart.status==='error'?<section className="cart-empty" role="alert"><h2>目前無法載入購物車，請稍後再試。</h2><button className="cart-outline" onClick={cart.reload}>重新載入</button>{cart.storageStatus==='error'&&<button className="cart-text-button" onClick={cart.reset}>清除損壞資料並重新開始</button>}</section>:s.lines.length===0?<EmptyCartState/>:<div className="cart-layout"><div className="cart-items-panel"><div className="cart-list-heading"><h2>我的購物車 <span>（{s.count} 件）</span></h2><span>商品小計</span></div><ul className="cart-items">{s.lines.map(item=><CartItem key={`${item.id}-${item.variant}`} item={item} onRemove={line=>{cart.remove(line.id);setRemoved(line);}}/>)}</ul><CouponInput/><FreeShippingProgress/></div><OrderSummary checkout={checkout}/><a className="text-link cart-continue" href={pageHref("/shop")}><ArrowLeft size={16}/>繼續購物</a></div>}
     <ProductRecommendations/>
     {prompt && <CheckoutLoginDialog onClose={close} triggerRef={checkoutTrigger}/>}
   </div>{cart.status==='ready'&&s.count>0&&<div className="cart-mobile-checkout"><div><span>預估總計</span><strong>{money(s.total)}</strong></div>{checkout}</div>}{removed&&<div className="cart-undo" role="status"><span>已移除「{removed.name}」</span><button onClick={()=>{cart.restore(removed);setRemoved(null);notify('已復原商品');}}>復原</button></div>}</div>;

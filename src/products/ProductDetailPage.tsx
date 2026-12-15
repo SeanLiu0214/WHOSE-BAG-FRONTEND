@@ -1,3 +1,4 @@
+import {isPages,pageHref} from '../deployment';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {Heart,LoaderCircle,Minus,Plus} from 'lucide-react';
 import {useCart} from '../cart/CartContext';
@@ -141,8 +142,8 @@ function ProductContent({product:p,items}:{product:ProductDetail;items:ReturnTyp
 
   return <section className="product-detail section container">
     <Seo product={p}/>
-    <nav className="cart-breadcrumb" aria-label="麵包屑"><a href="/">首頁</a><span aria-hidden="true">/</span><a href="/shop">逛逛商品</a>
-      {primary&&<><span aria-hidden="true">/</span><a href={'/shop?category='+encodeURIComponent(primary[0])}>{primary[1]}</a></>}
+    <nav className="cart-breadcrumb" aria-label="麵包屑"><a href={pageHref("/")}>首頁</a><span aria-hidden="true">/</span><a href={pageHref("/shop")}>逛逛商品</a>
+      {primary&&<><span aria-hidden="true">/</span><a href={pageHref('/shop?category='+encodeURIComponent(primary[0]))}>{primary[1]}</a></>}
       <span aria-hidden="true">/</span><span aria-current="page">{p.name}</span>
     </nav>
     <div className="product-detail-layout">
@@ -170,11 +171,11 @@ function ProductContent({product:p,items}:{product:ProductDetail;items:ReturnTyp
           </div>
           <div className="product-purchase-actions">
             <button className="button product-add" type="submit" disabled={!quantity||busy||cart.status!=='ready'}>加入購物車</button>
-            <button className="button" type="submit" ref={checkoutTrigger} disabled={(!quantity&&!canResume)||busy||cart.status!=='ready'}>立即結帳</button>
+            <button className="button" type="submit" ref={checkoutTrigger} disabled={(!quantity&&!canResume)||busy||cart.status!=='ready'}>{isPages ? '預覽結帳' : '立即結帳'}</button>
           </div>
           {feedback&&<p role="status">{feedback}</p>}
           {busy&&<p role="status">處理中…</p>}
-          {(addError||checkout.error)&&<p role="alert">{addError||checkout.error} <a className="text-link" href="/cart">查看購物車</a></p>}
+          {(addError||checkout.error)&&<p role="alert">{addError||checkout.error} <a className="text-link" href={pageHref("/cart")}>查看購物車</a></p>}
           {cart.status==='error'&&<p role="alert">目前無法載入購物車。 <button type="button" className="cart-text-button" onClick={cart.reload}>重新載入</button></p>}
         </form>
         <ProductInformation product={p}/>
@@ -196,7 +197,7 @@ function Seo({product:p}:{product:ProductDetail}){
     const description=p.metaDescription||p.shortDescription;
     if(description) initial?.setAttribute('content',description);
     const canonical=document.createElement('link');
-    canonical.rel='canonical';canonical.href=p.canonicalUrl||location.origin+productHref(p);document.head.append(canonical);
+    canonical.rel='canonical';canonical.href=p.canonicalUrl||location.origin+pageHref(productHref(p));document.head.append(canonical);
     const elements=[['name','keywords',p.seoKeywords],['property','og:image',p.shareImage?.url??p.image]].flatMap(([attr,key,value])=>{
       if(!value)return [];
       const node=document.createElement('meta');node.setAttribute(attr!,key!);node.content=key==='og:image'?new URL(value,location.origin).href:value;document.head.append(node);return [node];
@@ -212,10 +213,10 @@ export function ProductDetailPage({slug}:{slug:string}){
   const {items}=useCatalog();
   const p=result.product;
   useEffect(()=>{
-    if(p&&location.pathname!==productHref(p))history.replaceState(history.state,'',productHref(p)+location.search+location.hash);
+    if(p&&location.pathname!==pageHref(productHref(p)))history.replaceState(history.state,'',pageHref(productHref(p))+location.search+location.hash);
   },[p]);
   if(result.error)return <section className="placeholder-page container"><p role="alert">目前無法載入商品。</p><button className="button" onClick={result.retry}>重新載入</button></section>;
   if(result.pending&&!p)return <p className="container" role="status">載入商品中…</p>;
-  if(!p)return <section className="placeholder-page container"><h1>商品目前未販售</h1><a className="button" href="/shop">返回商品列表</a></section>;
+  if(!p)return <section className="placeholder-page container"><h1>商品目前未販售</h1><a className="button" href={pageHref("/shop")}>返回商品列表</a></section>;
   return <ProductContent key={p.id} product={p} items={items}/>;
 }

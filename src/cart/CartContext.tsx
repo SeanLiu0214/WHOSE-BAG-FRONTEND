@@ -3,6 +3,7 @@ import {CART_KEY,cartRepository,emptyQuote,emptyCart,quotedVariantQuantity,type 
 import {quoteCart,useCatalog} from '../products/public-service';
 import type {CartQuote} from '../products/public-model';
 import {useMember} from '../member/MemberAuth';
+import {storefrontPath} from '../deployment';
 
 async function withCartLock<T>(operation:()=>T) {
   return navigator.locks ? navigator.locks.request(CART_KEY,operation) : operation();
@@ -24,7 +25,7 @@ function useCartStore(){
   const key=JSON.stringify([owner,state.items,state.coupon]);
   const sessionKey=useRef(key);
   useLayoutEffect(()=>{sessionKey.current=key;},[key]);
-  const {revision}=useCatalog(state.items.length>0&&/^\/(cart|checkout)$/.test(location.pathname));
+  const {revision}=useCatalog(state.items.length>0&&/^\/(cart|checkout)$/.test(storefrontPath()));
   const [refresh,setRefresh]=useState(0);
   useEffect(()=>{
     if(storageStatus!=='ready')return;

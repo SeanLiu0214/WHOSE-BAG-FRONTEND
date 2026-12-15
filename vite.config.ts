@@ -62,7 +62,10 @@ function storefrontApi(mode: string): Plugin {
 }
 
 export default defineConfig(({command, mode}) => ({
-  plugins: command === 'serve' ? [storefrontApi(mode)] : [],
+  base: mode === 'github-pages' ? '/WHOSE-BAG-FRONTEND/' : '/',
+  envDir: mode === 'github-pages' ? false : undefined,
+  build: {outDir: mode === 'github-pages' ? 'dist-pages' : 'dist'},
+  plugins: command === 'serve' && mode !== 'github-pages' ? [storefrontApi(mode)] : [],
   resolve: {dedupe: ['react', 'react-dom']},
   server: {host: '127.0.0.1', port, strictPort: true, fs: {deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/.local/**', '**/docs/local/**', '**/database/**']}},
   preview: {host: '127.0.0.1', port, strictPort: true},

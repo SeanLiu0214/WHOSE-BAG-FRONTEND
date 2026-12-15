@@ -1,3 +1,4 @@
+import {pageHref} from '../deployment';
 import {UserProfile} from '@clerk/react';
 import {MemberCallback} from './MemberCallback';
 import {privacyText,useMember,type Member} from './MemberAuth';
@@ -82,7 +83,7 @@ function Panel({title, action, children}: {title:string; action?:ReactNode; chil
 
 function Empty({text, shop = false}: {text:string; shop?:boolean}) {
   return <div className="member-empty">
-    <p>{text}</p>{shop && <a className="button" href="/shop">開始購物 <ArrowRight size={16}/></a>}
+    <p>{text}</p>{shop && <a className="button" href={pageHref("/shop")}>開始購物 <ArrowRight size={16}/></a>}
   </div>;
 }
 
@@ -127,8 +128,8 @@ function AccountEntry({path}: {path:string}) {
     <Panel title={title}>
       {path === '/terms' && termsAvailable ? <MemberTerms/> : path === '/privacy' && privacyText ? <div className="member-terms-copy">{privacyText.split(/\r?\n/).filter(Boolean).map((line,index) => <p key={index}>{line}</p>)}</div> : <p>{entryMessages[path] ?? title + '尚未開放。'}</p>}
       <div className="member-entry-links">
-        <a className="text-link" href="/login">返回會員登入</a>
-        <a className="text-link" href="/contact">聯絡我們</a>
+        <a className="text-link" href={pageHref("/login")}>返回會員登入</a>
+        <a className="text-link" href={pageHref("/contact")}>聯絡我們</a>
       </div>
     </Panel>
   </div>;
@@ -207,13 +208,13 @@ function OrderDetail({id,orders}: {id:string; orders:typeof previewOrders}) {
       <strong>{money(order.unitPrice * order.quantity)}</strong>
     </div>
     <dl className="member-details"><div><dt>運費</dt><dd>{money(order.shipping)}</dd></div><div><dt>訂單總金額</dt><dd>{money(orderTotal(order))}</dd></div></dl>
-    <a className="text-link" href="/contact">聯絡客服</a>
+    <a className="text-link" href={pageHref("/contact")}>聯絡客服</a>
   </Panel>;
 }
 
 function CartPreview() {
   const {status, summary, reload} = useCart();
-  return <Panel title="未結帳商品" action={<a className="text-link" href="/cart">前往購物車 <ChevronRight size={14}/></a>}>
+  return <Panel title="未結帳商品" action={<a className="text-link" href={pageHref("/cart")}>前往購物車 <ChevronRight size={14}/></a>}>
     {status === 'loading' ? <p role="status">載入購物車中…</p> : status === 'error' ?
       <><p role="alert">目前暫時無法取得資料，請稍後再試。</p><button className="button" onClick={reload}>重新嘗試</button></> :
       summary.lines.length ? summary.lines.map(line => <div className="member-order-body" key={line.id}>
@@ -412,15 +413,15 @@ export function MemberPage({path}: {path:string}) {
     <p role="status">{auth?.sessionUnavailable ? memberUnavailable : checking ? '正在確認登入狀態…' :
       authError === 'forbidden' ? '此帳號無法使用會員服務。' : isCheckoutReturn(next) ? memberUnavailable : '目前無法取得會員資料。'}</p>
     {!checking && <><button className="button" onClick={auth?.reload}>重新確認</button><button className="member-text-button" onClick={() => void auth?.logout()}>登出會員</button></>}
-    {isCheckoutReturn(next) && <a className="text-link" href="/cart" onClick={clearMemberNext}>返回購物車</a>}
+    {isCheckoutReturn(next) && <a className="text-link" href={pageHref("/cart")} onClick={clearMemberNext}>返回購物車</a>}
   </div>;
   if (showLogin && isPrivate) return null;
   if (isRegistration) return !auth && active || registrationAlias ? null : <RegistrationPage path={canonical}/>;
 
   return <div className={`member-page container${showLogin ? ' member-login-page' : ''}`}>
     <nav className="member-crumb" aria-label="麵包屑">
-      <a href="/">首頁</a><ChevronRight size={13} aria-hidden="true"/>
-      {showLogin ? <span aria-current="page">會員中心</span> : <a href={accountPath}>會員中心</a>}
+      <a href={pageHref("/")}>首頁</a><ChevronRight size={13} aria-hidden="true"/>
+      {showLogin ? <span aria-current="page">會員中心</span> : <a href={pageHref(accountPath)}>會員中心</a>}
       {!showLogin && name && name !== '會員總覽' && <><ChevronRight size={13}/><span aria-current="page">{name}</span></>}
     </nav>
     <header className="member-heading">
