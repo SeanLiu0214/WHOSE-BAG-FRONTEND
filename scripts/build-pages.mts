@@ -9,6 +9,7 @@ const out = resolve('dist-pages');
 const entry = join(out, 'index.html');
 const siteUrl = 'https://seanliu0214.github.io/WHOSE-BAG-FRONTEND/';
 const measurementId = 'G-RVFEQP1LJJ';
+const containerId = 'GTM-WZTB4BZR';
 const canonicalRoutes = new Map(['', 'shop', 'faq', 'contact', 'terms', 'privacy'].map(path => [path, path]));
 const memberSections = [
   'orders', 'cart', 'purchases', 'membership', 'points', 'coupons', 'credits', 'favorites',
@@ -61,6 +62,24 @@ try {
 const template = await readFile(entry, 'utf8');
 const pageUrl = (path: string) => new URL(path && path + '/', siteUrl).href;
 
+function tagManager(publishedUrl: string) {
+  return `<script>
+    (() => {
+      if (location.origin + location.pathname !== ${JSON.stringify(publishedUrl)}) return;
+
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+      const loader = document.createElement('script');
+      loader.async = true;
+      loader.src = 'https://www.googletagmanager.com/gtm.js?id=${containerId}';
+      document.head.append(loader);
+    })();
+  </script>`;
+}
+
+const tagManagerFallback = '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id='
+  + containerId + '" title="Google Tag Manager" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>';
+
 function googleTag(publishedUrl: string, canonicalUrl: string) {
   return `<script>
     (() => {
@@ -90,7 +109,10 @@ for (const path of ['', ...routes]) {
     : '<link rel="canonical" href="' + pageUrl(canonical) + '">' + googleTag(pageUrl(path), pageUrl(canonical));
   const file = join(out, path, 'index.html');
   await mkdir(dirname(file), {recursive:true});
-  await writeFile(file, template.replace('</head>', metadata + '</head>'));
+  const html = template.replace('</head>', metadata + '</head>');
+  await writeFile(file, canonical === undefined ? html : html
+    .replace('<head>', '<head>' + tagManager(pageUrl(path)))
+    .replace('<body>', '<body>' + tagManagerFallback));
 }
 await writeFile(join(out, '404.html'), template.replace('</head>', '<meta name="robots" content="noindex"></head>'));
 
