@@ -196,13 +196,17 @@ function Seo({product:p}:{product:ProductDetail}){
     const old=initial?.getAttribute('content')??'';
     const description=p.metaDescription||p.shortDescription;
     if(description) initial?.setAttribute('content',description);
-    const canonical=document.createElement('link');
-    canonical.rel='canonical';canonical.href=p.canonicalUrl||location.origin+pageHref(productHref(p));document.head.append(canonical);
+    const canonical=document.head.querySelector('link[rel="canonical"]') ? null : document.createElement('link');
+    if(canonical){
+      canonical.rel='canonical';
+      canonical.href=p.canonicalUrl||location.origin+pageHref(productHref(p));
+      document.head.append(canonical);
+    }
     const elements=[['name','keywords',p.seoKeywords],['property','og:image',p.shareImage?.url??p.image]].flatMap(([attr,key,value])=>{
       if(!value)return [];
       const node=document.createElement('meta');node.setAttribute(attr!,key!);node.content=key==='og:image'?new URL(value,location.origin).href:value;document.head.append(node);return [node];
     });
-    return()=>{document.title=title;initial?.setAttribute('content',old);canonical.remove();elements.forEach(node=>node.remove());};
+    return()=>{document.title=title;initial?.setAttribute('content',old);canonical?.remove();elements.forEach(node=>node.remove());};
   },[p]);
   return null;
 }

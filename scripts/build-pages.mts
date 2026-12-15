@@ -1,4 +1,4 @@
-import {copyFile, mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve, join, dirname} from 'node:path';
 import {newsItems} from '../src/data.ts';
 import {startPreviewCatalog} from '../preview/catalog.mts';
@@ -7,6 +7,9 @@ import type {ProductDetail} from '../src/products/public-model.ts';
 
 const out = resolve('dist-pages');
 const entry = join(out, 'index.html');
+const siteUrl = 'https://seanliu0214.github.io/WHOSE-BAG-FRONTEND/';
+const measurementId = 'G-RVFEQP1LJJ';
+const canonicalRoutes = new Map(['', 'shop', 'faq', 'contact', 'terms', 'privacy'].map(path => [path, path]));
 const memberSections = [
   'orders', 'cart', 'purchases', 'membership', 'points', 'coupons', 'credits', 'favorites',
   'history', 'restock-alerts', 'price-alerts', 'profile', 'addresses', 'security', 'settings',
@@ -44,14 +47,60 @@ try {
     if (!/^[a-z0-9-]+$/.test(value)) throw new Error('Invalid demo route: ' + value);
     routes.push('product/' + value, 'products/' + value);
   }
+  for (const {value, slug} of aliases) {
+    const canonical = 'products/' + slug;
+    if (!routes.includes(canonical)) throw new Error('Missing canonical demo route: ' + canonical);
+    canonicalRoutes.set('product/' + value, canonical);
+    canonicalRoutes.set('products/' + value, canonical);
+  }
 } finally {
   await sql.end({timeout:5});
   await catalog.close();
 }
 
-for (const path of routes) {
+const template = await readFile(entry, 'utf8');
+const pageUrl = (path: string) => new URL(path && path + '/', siteUrl).href;
+
+function googleTag(publishedUrl: string, canonicalUrl: string) {
+  return `<script>
+    (() => {
+      if (location.origin + location.pathname !== ${JSON.stringify(publishedUrl)}) return;
+
+      const measurementId = ${JSON.stringify(measurementId)};
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId, {
+        page_location: ${JSON.stringify(canonicalUrl)},
+        page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+      });
+
+      const loader = document.createElement('script');
+      loader.async = true;
+      loader.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+      document.head.append(loader);
+    })();
+  </script>`;
+}
+
+for (const path of ['', ...routes]) {
+  const canonical = canonicalRoutes.get(path);
+  const metadata = canonical === undefined
+    ? '<meta name="robots" content="noindex">'
+    : '<link rel="canonical" href="' + pageUrl(canonical) + '">' + googleTag(pageUrl(path), pageUrl(canonical));
   const file = join(out, path, 'index.html');
   await mkdir(dirname(file), {recursive:true});
-  await copyFile(entry, file);
+  await writeFile(file, template.replace('</head>', metadata + '</head>'));
 }
-await copyFile(entry, join(out, '404.html'));
+await writeFile(join(out, '404.html'), template.replace('</head>', '<meta name="robots" content="noindex"></head>'));
+
+const locations = [...canonicalRoutes]
+  .filter(([path, canonical]) => path === canonical)
+  .map(([path]) => '  <url><loc>' + pageUrl(path).replaceAll('&', '&amp;') + '</loc></url>');
+await writeFile(join(out, 'sitemap.xml'), [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...locations,
+  '</urlset>',
+  '',
+].join('\n'));
