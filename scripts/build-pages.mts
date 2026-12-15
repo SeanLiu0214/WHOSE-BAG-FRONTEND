@@ -10,6 +10,7 @@ const entry = join(out, 'index.html');
 const siteUrl = 'https://seanliu0214.github.io/WHOSE-BAG-FRONTEND/';
 const measurementId = 'G-RVFEQP1LJJ';
 const containerId = 'GTM-WZTB4BZR';
+const gtmPreviewOnly = true;
 const canonicalRoutes = new Map(['', 'shop', 'faq', 'contact', 'terms', 'privacy'].map(path => [path, path]));
 const memberSections = [
   'orders', 'cart', 'purchases', 'membership', 'points', 'coupons', 'credits', 'favorites',
@@ -62,7 +63,7 @@ try {
 const template = await readFile(entry, 'utf8');
 const pageUrl = (path: string) => new URL(path && path + '/', siteUrl).href;
 
-function tagManager(publishedUrl: string) {
+function tagManager(publishedUrl: string, canonicalUrl: string) {
   return `<script>
     (() => {
       if (location.origin + location.pathname !== ${JSON.stringify(publishedUrl)}) return;
@@ -73,6 +74,33 @@ function tagManager(publishedUrl: string) {
       loader.async = true;
       loader.src = 'https://www.googletagmanager.com/gtm.js?id=${containerId}';
       document.head.append(loader);
+
+      const canonicalUrl = ${JSON.stringify(canonicalUrl)};
+      const query = new URLSearchParams(location.search);
+      const isPreview = query.has('gtm_debug');
+      if (canonicalUrl !== ${JSON.stringify(publishedUrl)} || (query.size > 0 && !isPreview)) return;
+      if (${gtmPreviewOnly} && !isPreview) return;
+
+      window.dataLayer.push({
+        event: 'wb_analytics_ready',
+        wbPageLocation: canonicalUrl,
+        wbPageReferrer: document.referrer ? new URL(document.referrer).origin : ''
+      });
+      window.dataLayer.push({event: 'wb_page_view'});
+
+      function checkScrollDepth() {
+        const height = document.documentElement.scrollHeight;
+        if (!height || (window.scrollY + window.innerHeight) / height < 0.5) return;
+        window.removeEventListener('scroll', checkScrollDepth);
+        window.removeEventListener('resize', checkScrollDepth);
+        window.dataLayer.push({event: 'wb_scroll_50'});
+      }
+
+      window.addEventListener('load', () => {
+        window.addEventListener('scroll', checkScrollDepth, {passive: true});
+        window.addEventListener('resize', checkScrollDepth);
+        checkScrollDepth();
+      }, {once: true});
     })();
   </script>`;
 }
@@ -84,6 +112,7 @@ function googleTag(publishedUrl: string, canonicalUrl: string) {
   return `<script>
     (() => {
       if (location.origin + location.pathname !== ${JSON.stringify(publishedUrl)}) return;
+      if (new URLSearchParams(location.search).has('gtm_debug')) return;
 
       const measurementId = ${JSON.stringify(measurementId)};
       window.dataLayer = window.dataLayer || [];
@@ -106,12 +135,13 @@ for (const path of ['', ...routes]) {
   const canonical = canonicalRoutes.get(path);
   const metadata = canonical === undefined
     ? '<meta name="robots" content="noindex">'
-    : '<link rel="canonical" href="' + pageUrl(canonical) + '">' + googleTag(pageUrl(path), pageUrl(canonical));
+    : '<link rel="canonical" href="' + pageUrl(canonical) + '">'
+      + (gtmPreviewOnly ? googleTag(pageUrl(path), pageUrl(canonical)) : '');
   const file = join(out, path, 'index.html');
   await mkdir(dirname(file), {recursive:true});
   const html = template.replace('</head>', metadata + '</head>');
   await writeFile(file, canonical === undefined ? html : html
-    .replace('<head>', '<head>' + tagManager(pageUrl(path)))
+    .replace('<head>', '<head>' + tagManager(pageUrl(path), pageUrl(canonical)))
     .replace('<body>', '<body>' + tagManagerFallback));
 }
 await writeFile(join(out, '404.html'), template.replace('</head>', '<meta name="robots" content="noindex"></head>'));
