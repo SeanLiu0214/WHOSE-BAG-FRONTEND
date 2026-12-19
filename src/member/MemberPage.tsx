@@ -425,7 +425,7 @@ export function MemberPage({path}: {path:string}) {
       {!showLogin && name && name !== '會員總覽' && <><ChevronRight size={13}/><span aria-current="page">{name}</span></>}
     </nav>
     <header className="member-heading">
-      <p className="eyebrow">{showLogin ? 'MEMBER CENTER' : 'MY ACCOUNT'}</p><h1>會員中心</h1>
+      <p className="eyebrow">{showLogin ? 'MEMBER CENTER' : 'MY ACCOUNT'}</p><h1>{screen === '/terms' ? '服務條款' : screen === '/privacy' ? '隱私權政策' : '會員中心'}</h1>
       {showLogin && <p className="member-login-welcome">歡迎回到 WHOSE BAG</p>}
     </header>
     {showMember ? <>

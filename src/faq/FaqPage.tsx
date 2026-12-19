@@ -42,7 +42,7 @@ export function FaqPage(){
         <h2 id={`category-${category.id}`}><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span>{category.label}</h2>
         <div>{items.filter(item=>item.category===category.id).map(item=><FaqQuestion key={item.id} item={item}/>)}</div>
       </section>)}</div>
-      <section className="faq-service" aria-labelledby="faq-service-title"><p className="eyebrow">HERE TO HELP</p><h2 id="faq-service-title">還有其他問題嗎？</h2><p>如果以上內容沒有解決您的問題，歡迎與 WHOSE BAG 聯絡。</p><div className="faq-service-actions"><a className="button" href={pageHref("/contact")}>聯絡我們<ArrowRight size={17}/></a><SocialLink label="LINE 客服" url={LINE_OFFICIAL_URL} className="button faq-line">LINE 客服<ArrowRight size={17}/></SocialLink></div>{!LINE_OFFICIAL_URL&&<p className="faq-line-note">官方連結尚未開放，請在 LINE 搜尋 @whosebag。</p>}</section>
+      <section className="faq-service" aria-labelledby="faq-service-title"><p className="eyebrow">HERE TO HELP</p><h2 id="faq-service-title">還有其他問題嗎？</h2><p>如果以上內容沒有解決您的問題，歡迎與 WHOSE BAG 聯絡。</p><div className="faq-service-actions"><a className="button" href={pageHref("/contact")}>聯絡我們<ArrowRight size={17}/></a><SocialLink label="LINE 客服" url={LINE_OFFICIAL_URL} className="button faq-line">LINE 客服<ArrowRight size={17}/></SocialLink></div>{!LINE_OFFICIAL_URL&&<p className="faq-line-note">官方連結尚未開放，請在 LINE 搜尋 @whosebag。</p>}<p><a href="https://cpc.ey.gov.tw/" target="_blank" rel="noopener noreferrer" className="text-link">行政院消費者保護會｜消費資訊與諮詢</a></p></section>
     </div>
   </div>;
 }

@@ -88,7 +88,7 @@ try {
     await page.getByText('會員登入、註冊、收藏與訂單查詢請前往官網。').waitFor();
     await visit('account/orders/','會員中心');
     await visit('register/verify/','會員中心');
-    await visit('terms/','會員中心');
+    await visit('terms/','服務條款');
     await page.getByRole('heading',{name:'線上購物約定條款'}).waitFor();
     await visit('checkout/payment/','結帳');
     assert.equal(await page.locator('input').count(),0);
